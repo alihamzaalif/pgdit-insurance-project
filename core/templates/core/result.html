@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Result — {{ rec.recommended_plan }}{% endblock %}
+{% block page_title %}Assessment Result{% endblock %}
+{% block page_subtitle %}Your personalized insurance recommendation{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <!-- Hero Result Card -->
+    <div class="rounded-2xl overflow-hidden shadow-lg" style="background:linear-gradient(135deg,#0a1628 0%,#1a3a5c 100%)">
+        <div class="p-8">
+            <div class="flex items-start justify-between mb-6">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-widest text-yellow-400">Recommended Plan</span>
+                    <h2 class="font-display text-3xl font-bold text-white mt-2">{{ rec.recommended_plan }}</h2>
+                    <p class="text-slate-300 mt-1 text-sm">For {{ rec.full_name }}</p>
+                </div>
+                <span class="px-4 py-2 rounded-full font-bold text-sm
+                    {% if rec.risk_level == 'Low' %}bg-green-400 text-green-900
+                    {% elif rec.risk_level == 'Medium' %}bg-yellow-400 text-yellow-900
+                    {% else %}bg-red-400 text-red-900{% endif %}">
+                    {{ rec.risk_level }} Risk
+                </span>
+            </div>
+
+            <!-- Premium Display -->
+            <div class="bg-white/10 rounded-2xl p-6 text-center border border-white/20">
+                <p class="text-slate-300 text-sm mb-1">Estimated Monthly Premium</p>
+                <p class="font-display text-5xl font-bold text-yellow-400">৳ {{ rec.estimated_premium|floatformat:0 }}</p>
+                <p class="text-slate-400 text-xs mt-2">per month</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Explanation -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
+        <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Why This Recommendation?
+        </h3>
+        <p class="text-slate-600 text-sm leading-relaxed">{{ rec.explanation|safe }}</p>
+    </div>
+
+    <!-- Profile Summary -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
+        <h3 class="font-semibold text-slate-800 mb-5">Your Profile Summary</h3>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-5">
+            {% with items=rec %}
+            <div class="bg-slate-50 rounded-xl p-4">
+                <p class="text-xs text-slate-400 mb-1">Age</p>
+                <p class="font-semibold text-slate-800">{{ rec.age }} years</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-4">
+                <p class="text-xs text-slate-400 mb-1">Gender</p>
+                <p class="font-semibold text-slate-800">{{ rec.gender }}</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-4">
+                <p class="text-xs text-slate-400 mb-1">Occupation</p>
+                <p class="font-semibold text-slate-800">{{ rec.occupation }}</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-4">
+                <p class="text-xs text-slate-400 mb-1">Monthly Income</p>
+                <p class="font-semibold text-slate-800">৳ {{ rec.monthly_income|floatformat:0 }}</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-4">
+                <p class="text-xs text-slate-400 mb-1">Marital Status</p>
+                <p class="font-semibold text-slate-800">{{ rec.marital_status }}</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-4">
+                <p class="text-xs text-slate-400 mb-1">Dependents</p>
+                <p class="font-semibold text-slate-800">{{ rec.num_dependents }}</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-4">
+                <p class="text-xs text-slate-400 mb-1">Smoker</p>
+                <p class="font-semibold text-slate-800">{% if rec.is_smoker %}Yes{% else %}No{% endif %}</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-4">
+                <p class="text-xs text-slate-400 mb-1">Health Condition</p>
+                <p class="font-semibold text-slate-800">{% if rec.has_health_condition %}Yes{% else %}No{% endif %}</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-4">
+                <p class="text-xs text-slate-400 mb-1">Date</p>
+                <p class="font-semibold text-slate-800">{{ rec.created_at|date:"M d, Y" }}</p>
+            </div>
+            {% endwith %}
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-col sm:flex-row gap-4">
+        <a href="{% url 'recommendation_form' %}" class="flex-1 py-3.5 rounded-xl font-semibold text-white text-center hover:opacity-90 transition-opacity" style="background:#0a1628">
+            New Assessment
+        </a>
+        <a href="{% url 'history' %}" class="flex-1 py-3.5 rounded-xl font-semibold text-slate-700 text-center border-2 border-slate-200 hover:bg-slate-50 transition-colors">
+            View History
+        </a>
+        <button onclick="window.print()" class="flex-1 py-3.5 rounded-xl font-semibold text-slate-700 text-center border-2 border-slate-200 hover:bg-slate-50 transition-colors">
+            🖨 Print / Save PDF
+        </button>
+    </div>
+
+</div>
+{% endblock %}

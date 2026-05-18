@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Create Account — ShieldSure{% endblock %}
+
+{% block content %}
+<div class="min-h-screen gradient-navy flex items-center justify-center px-4 py-16">
+    <div class="w-full max-w-md">
+        <!-- Card -->
+        <div class="bg-white rounded-3xl shadow-2xl p-8">
+            <div class="text-center mb-8">
+                <div class="w-14 h-14 gradient-gold rounded-2xl mx-auto mb-4 flex items-center justify-center" style="background:#f4c842">
+                    <svg class="w-7 h-7" style="color:#0a1628" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                </div>
+                <h1 class="font-display text-2xl font-bold text-slate-900">Create your account</h1>
+                <p class="text-slate-500 text-sm mt-1">Start getting personalized insurance recommendations</p>
+            </div>
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                {% for field in form %}
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">{{ field.label }}</label>
+                    <input
+                        type="{{ field.field.widget.input_type }}"
+                        name="{{ field.html_name }}"
+                        id="{{ field.auto_id }}"
+                        {% if field.value %}value="{{ field.value }}"{% endif %}
+                        class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none transition-colors text-slate-800 text-sm"
+                        placeholder="{{ field.label }}"
+                    >
+                    {% if field.errors %}
+                    <p class="mt-1 text-xs text-red-500">{{ field.errors|join:", " }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <button type="submit" class="w-full py-3.5 rounded-xl font-semibold text-white transition-opacity hover:opacity-90 mt-2" style="background:#0a1628">
+                    Create Account
+                </button>
+            </form>
+
+            <p class="text-center text-sm text-slate-500 mt-6">
+                Already have an account?
+                <a href="{% url 'login' %}" class="text-blue-600 font-medium hover:underline">Sign in</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

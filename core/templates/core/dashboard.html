@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — ShieldSure{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Hello, {{ user.username }}! Here's your insurance overview.{% endblock %}
+
+{% block content %}
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <!-- Total Assessments -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:#eff6ff">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            </div>
+            <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">All time</span>
+        </div>
+        <p class="text-3xl font-bold text-slate-900 mb-1">{{ total_recs }}</p>
+        <p class="text-sm text-slate-500">Total Assessments</p>
+    </div>
+
+    <!-- Avg Premium -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:#fffbeb">
+                <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <span class="text-xs font-medium text-yellow-600 bg-yellow-50 px-2.5 py-1 rounded-full">Monthly avg</span>
+        </div>
+        <p class="text-3xl font-bold text-slate-900 mb-1">৳ {{ avg_premium|floatformat:0 }}</p>
+        <p class="text-sm text-slate-500">Avg. Monthly Premium</p>
+    </div>
+
+    <!-- Top Plan -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:#f0fdf4">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <span class="text-xs font-medium text-green-600 bg-green-50 px-2.5 py-1 rounded-full">Most common</span>
+        </div>
+        <p class="text-xl font-bold text-slate-900 mb-1">{{ top_plan }}</p>
+        <p class="text-sm text-slate-500">Top Recommended Plan</p>
+    </div>
+</div>
+
+<!-- Charts Row -->
+{% if total_recs > 0 %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- Risk Distribution Chart -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+        <h3 class="text-base font-semibold text-slate-800 mb-5">Risk Level Distribution</h3>
+        <canvas id="riskChart" height="200"></canvas>
+    </div>
+
+    <!-- Latest Recommendation -->
+    {% if latest_rec %}
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+        <h3 class="text-base font-semibold text-slate-800 mb-5">Latest Assessment Result</h3>
+        <div class="space-y-4">
+            <div class="flex items-center justify-between py-3 border-b border-slate-100">
+                <span class="text-sm text-slate-500">Plan</span>
+                <span class="text-sm font-semibold text-slate-800">{{ latest_rec.recommended_plan }}</span>
+            </div>
+            <div class="flex items-center justify-between py-3 border-b border-slate-100">
+                <span class="text-sm text-slate-500">Risk Level</span>
+                <span class="text-xs font-bold px-3 py-1 rounded-full
+                    {% if latest_rec.risk_level == 'Low' %}risk-low
+                    {% elif latest_rec.risk_level == 'Medium' %}risk-medium
+                    {% else %}risk-high{% endif %}">
+                    {{ latest_rec.risk_level }}
+                </span>
+            </div>
+            <div class="flex items-center justify-between py-3 border-b border-slate-100">
+                <span class="text-sm text-slate-500">Est. Premium</span>
+                <span class="text-sm font-semibold text-slate-800">৳ {{ latest_rec.estimated_premium|floatformat:0 }}/mo</span>
+            </div>
+            <div class="flex items-center justify-between py-3">
+                <span class="text-sm text-slate-500">Date</span>
+                <span class="text-sm text-slate-600">{{ latest_rec.created_at|date:"M d, Y" }}</span>
+            </div>
+        </div>
+        <a href="{% url 'result' latest_rec.pk %}" class="mt-5 inline-block text-sm text-blue-600 font-medium hover:underline">View full result →</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Recent History Table -->
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-800">Recent Recommendations</h3>
+        <a href="{% url 'history' %}" class="text-sm text-blue-600 font-medium hover:underline">View all →</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="bg-slate-50 text-slate-500 text-xs font-medium uppercase tracking-wide">
+                    <th class="text-left px-6 py-3">Name</th>
+                    <th class="text-left px-6 py-3">Plan</th>
+                    <th class="text-left px-6 py-3">Risk</th>
+                    <th class="text-left px-6 py-3">Premium/mo</th>
+                    <th class="text-left px-6 py-3">Date</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for rec in recent_recs %}
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 font-medium text-slate-800">{{ rec.full_name }}</td>
+                    <td class="px-6 py-4 text-slate-600">{{ rec.recommended_plan }}</td>
+                    <td class="px-6 py-4">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full
+                            {% if rec.risk_level == 'Low' %}risk-low
+                            {% elif rec.risk_level == 'Medium' %}risk-medium
+                            {% else %}risk-high{% endif %}">
+                            {{ rec.risk_level }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-slate-700 font-medium">৳ {{ rec.estimated_premium|floatformat:0 }}</td>
+                    <td class="px-6 py-4 text-slate-400">{{ rec.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+<!-- Empty state -->
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-16 text-center">
+    <div class="w-20 h-20 rounded-2xl mx-auto mb-5 flex items-center justify-center" style="background:#eff6ff">
+        <svg class="w-10 h-10 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+    </div>
+    <h3 class="text-lg font-semibold text-slate-800 mb-2">No assessments yet</h3>
+    <p class="text-slate-500 mb-6 max-w-sm mx-auto">Take your first insurance assessment to get a personalized recommendation and premium estimate.</p>
+    <a href="{% url 'recommendation_form' %}" class="inline-block px-6 py-3 rounded-xl font-semibold text-white hover:opacity-90 transition-opacity" style="background:#0a1628">
+        Start Assessment →
+    </a>
+</div>
+{% endif %}
+
+{% if total_recs > 0 %}
+<script>
+const ctx = document.getElementById('riskChart').getContext('2d');
+new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Low Risk', 'Medium Risk', 'High Risk'],
+        datasets: [{
+            data: [{{ risk_data.Low }}, {{ risk_data.Medium }}, {{ risk_data.High }}],
+            backgroundColor: ['#d1fae5', '#fef3c7', '#fee2e2'],
+            borderColor: ['#10b981', '#f59e0b', '#ef4444'],
+            borderWidth: 2,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom', labels: { font: { family: 'DM Sans', size: 12 }, padding: 15 } }
+        }
+    }
+});
+</script>
+{% endif %}
+
+{% endblock %}

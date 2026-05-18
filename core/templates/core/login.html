@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — ShieldSure{% endblock %}
+
+{% block content %}
+<div class="min-h-screen gradient-navy flex items-center justify-center px-4 py-16">
+    <div class="w-full max-w-md">
+        <div class="bg-white rounded-3xl shadow-2xl p-8">
+            <div class="text-center mb-8">
+                <div class="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center" style="background:#f4c842">
+                    <svg class="w-7 h-7" style="color:#0a1628" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                </div>
+                <h1 class="font-display text-2xl font-bold text-slate-900">Welcome back</h1>
+                <p class="text-slate-500 text-sm mt-1">Sign in to your ShieldSure account</p>
+            </div>
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Username</label>
+                    <input type="text" name="username" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none transition-colors text-slate-800 text-sm" placeholder="Your username">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+                    <input type="password" name="password" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none transition-colors text-slate-800 text-sm" placeholder="••••••••">
+                </div>
+                {% if form.non_field_errors %}
+                <p class="text-xs text-red-500 text-center">{{ form.non_field_errors|join:", " }}</p>
+                {% endif %}
+
+                <button type="submit" class="w-full py-3.5 rounded-xl font-semibold text-white transition-opacity hover:opacity-90" style="background:#0a1628">
+                    Sign In
+                </button>
+            </form>
+
+            <p class="text-center text-sm text-slate-500 mt-6">
+                Don't have an account?
+                <a href="{% url 'register' %}" class="text-blue-600 font-medium hover:underline">Create one free</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
