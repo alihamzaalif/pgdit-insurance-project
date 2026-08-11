@@ -23,11 +23,8 @@
                 Answer a few questions about your lifestyle and finances. Our smart system calculates your risk level and recommends the perfect insurance plan with estimated premiums — instantly.
             </p>
             <div class="flex flex-col sm:flex-row gap-4">
-                <a href="{% url 'register' %}" class="px-8 py-4 gradient-gold text-navy-900 font-bold rounded-xl text-center hover:opacity-90 transition-opacity" style="color:#0a1628">
-                    Get Free Recommendation →
-                </a>
-                <a href="{% url 'login' %}" class="px-8 py-4 border border-white/20 text-white font-medium rounded-xl text-center hover:bg-white/10 transition-colors">
-                    Sign In
+                <a href="{% url 'recommendation_form' %}" class="px-8 py-4 gradient-gold font-bold rounded-xl text-center hover:opacity-90 transition-opacity" style="color:#0a1628">
+                    Get Free Quote →
                 </a>
             </div>
 
@@ -115,7 +112,7 @@
         </div>
     </div>
     <div class="text-center mt-12">
-        <a href="{% url 'register' %}" class="inline-block px-8 py-4 rounded-xl font-semibold text-white hover:opacity-90 transition-opacity" style="background:#0a1628">
+        <a href="{% url 'recommendation_form' %}" class="inline-block px-8 py-4 rounded-xl font-semibold text-white hover:opacity-90 transition-opacity" style="background:#0a1628">
             Start Your Assessment →
         </a>
     </div>

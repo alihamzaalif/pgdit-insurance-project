@@ -3,11 +3,10 @@ from . import views
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('recommend/', views.recommendation_form, name='recommendation_form'),
+    path('result/<int:pk>/', views.result_view, name='result'),
     path('register/', views.register_view, name='register'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
-    path('dashboard/', views.dashboard, name='dashboard'),
-    path('recommend/', views.recommendation_form, name='recommendation_form'),
-    path('result/<int:pk>/', views.result_view, name='result'),
-    path('history/', views.history, name='history'),
+    path('dashboard/', views.dashboard_view, name='dashboard'),
 ]

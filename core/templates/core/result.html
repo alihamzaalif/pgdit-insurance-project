@@ -1,103 +1,181 @@
 {% extends 'base.html' %}
-{% block title %}Result — {{ rec.recommended_plan }}{% endblock %}
-{% block page_title %}Assessment Result{% endblock %}
-{% block page_subtitle %}Your personalized insurance recommendation{% endblock %}
+{% block title %}Quotes — {{ assessment.full_name }}{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl mx-auto space-y-6">
+<div class="p-8">
+<div class="max-w-4xl mx-auto space-y-6">
 
-    <!-- Hero Result Card -->
     <div class="rounded-2xl overflow-hidden shadow-lg" style="background:linear-gradient(135deg,#0a1628 0%,#1a3a5c 100%)">
         <div class="p-8">
-            <div class="flex items-start justify-between mb-6">
+            <div class="flex items-start justify-between mb-4 flex-wrap gap-4">
                 <div>
-                    <span class="text-xs font-semibold uppercase tracking-widest text-yellow-400">Recommended Plan</span>
-                    <h2 class="font-display text-3xl font-bold text-white mt-2">{{ rec.recommended_plan }}</h2>
-                    <p class="text-slate-300 mt-1 text-sm">For {{ rec.full_name }}</p>
+                    <span class="text-xs font-semibold uppercase tracking-widest text-yellow-400">Overall risk</span>
+                    <h2 class="font-display text-2xl font-bold text-white mt-1">{{ assessment.full_name }}</h2>
+                    <p class="text-slate-300 text-sm mt-1">{{ assessment.get_category_display }}</p>
                 </div>
                 <span class="px-4 py-2 rounded-full font-bold text-sm
-                    {% if rec.risk_level == 'Low' %}bg-green-400 text-green-900
-                    {% elif rec.risk_level == 'Medium' %}bg-yellow-400 text-yellow-900
+                    {% if assessment.risk_level == 'Low' %}bg-green-400 text-green-900
+                    {% elif assessment.risk_level == 'Medium' %}bg-yellow-400 text-yellow-900
                     {% else %}bg-red-400 text-red-900{% endif %}">
-                    {{ rec.risk_level }} Risk
+                    {{ assessment.risk_level }} Risk
                 </span>
             </div>
-
-            <!-- Premium Display -->
-            <div class="bg-white/10 rounded-2xl p-6 text-center border border-white/20">
-                <p class="text-slate-300 text-sm mb-1">Estimated Monthly Premium</p>
-                <p class="font-display text-5xl font-bold text-yellow-400">৳ {{ rec.estimated_premium|floatformat:0 }}</p>
-                <p class="text-slate-400 text-xs mt-2">per month</p>
+            {% if best and best.estimated_premium is not None %}
+            <div class="bg-white/10 rounded-2xl p-5 border border-white/20">
+                <p class="text-slate-300 text-sm mb-1">Best value (lowest premium)</p>
+                <p class="text-white font-semibold">{{ best.company.name }} — {{ best.product.name }}</p>
+                <p class="font-display text-4xl font-bold text-yellow-400 mt-2">৳ {{ best.estimated_premium|floatformat:0 }}<span class="text-lg text-slate-400 font-normal"> /mo</span></p>
             </div>
+            {% elif best %}
+            <div class="bg-white/10 rounded-2xl p-5 border border-white/20">
+                <p class="text-slate-300 text-sm mb-1">Recommended Plan (Quote/Tariff Required)</p>
+                <p class="text-white font-semibold">{{ best.company.name }} — {{ best.product.name }}</p>
+                <p class="font-display text-2xl font-bold text-yellow-400 mt-2">
+                    {% if best.status == 'tariff_lookup_required' %}Tariff Lookup Required
+                    {% elif best.status == 'quote_required' %}Quote Required
+                    {% elif best.status == 'calculator_available' %}Calculator Available
+                    {% else %}Quote/Tariff Required{% endif %}
+                </p>
+            </div>
+            {% endif %}
         </div>
     </div>
 
-    <!-- Explanation -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
-        <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
-            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            Why This Recommendation?
-        </h3>
-        <p class="text-slate-600 text-sm leading-relaxed">{{ rec.explanation|safe }}</p>
-    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100">
+            <h3 class="font-semibold text-slate-800">Compare insurer quotes</h3>
+            <p class="text-sm text-slate-500 mt-1">Sorted by premium (lowest first). Rules follow regulatory VAT guidelines and published rates.</p>
+        </div>
+        <div class="divide-y divide-slate-100">
+            {% for quote in quotes %}
+            <div class="p-6 {% if quote.is_recommended %}bg-amber-50/50{% endif %}">
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 flex-wrap mb-2">
+                            <h4 class="font-semibold text-slate-900">{{ quote.company.name }}</h4>
+                            {% if quote.is_recommended %}
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-yellow-400 text-yellow-900">Best value</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-sm text-blue-700 font-medium">{{ quote.product.name }}</p>
+                        <p class="text-xs text-slate-500 mt-1">{{ quote.product.get_product_type_display }}</p>
+                        <p class="text-sm text-slate-600 mt-3 leading-relaxed">{{ quote.explanation|safe }}</p>
 
-    <!-- Profile Summary -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
-        <h3 class="font-semibold text-slate-800 mb-5">Your Profile Summary</h3>
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-5">
-            {% with items=rec %}
-            <div class="bg-slate-50 rounded-xl p-4">
-                <p class="text-xs text-slate-400 mb-1">Age</p>
-                <p class="font-semibold text-slate-800">{{ rec.age }} years</p>
+                        <!-- Premium Calculation Breakdown and Auditing Details -->
+                        {% if quote.estimated_premium is not None %}
+                        <div class="mt-3 text-xs bg-slate-50 rounded-xl p-3 border border-slate-100 flex flex-wrap gap-x-6 gap-y-1.5 text-slate-600">
+                            <div>Net Premium: <strong class="text-slate-800">৳{{ quote.net_premium|floatformat:2 }}</strong></div>
+                            {% if quote.vat_amount > 0 %}
+                            <div>VAT ({% widthratio quote.vat_rate 1 100 %}%): <strong class="text-slate-800">৳{{ quote.vat_amount|floatformat:2 }}</strong></div>
+                            {% else %}
+                            <div>VAT: <strong class="text-slate-800">৳0.00</strong></div>
+                            {% endif %}
+                            {% if quote.stamp_duty > 0 %}
+                            <div>Stamp Duty: <strong class="text-slate-800">৳{{ quote.stamp_duty|floatformat:2 }}</strong></div>
+                            {% endif %}
+                            <div>Gross Premium: <strong class="text-slate-800">৳{{ quote.gross_premium|floatformat:2 }}</strong></div>
+                            <div class="ml-auto flex items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider
+                                    {% if quote.status == 'published_numeric_example' %}bg-green-100 text-green-800
+                                    {% elif quote.status == 'illustrative_only' %}bg-blue-100 text-blue-800
+                                    {% else %}bg-slate-200 text-slate-700{% endif %}">
+                                    {{ quote.status|title }}
+                                </span>
+                                {% if quote.source_url %}
+                                <a href="{{ quote.source_url }}" target="_blank" class="text-blue-600 hover:underline inline-flex items-center gap-0.5 font-medium">
+                                    Source
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="mt-3 text-xs bg-slate-50 rounded-xl p-3 border border-slate-100 flex flex-wrap gap-x-6 gap-y-1.5 text-slate-600 items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800">
+                                    {% if quote.status == 'tariff_lookup_required' %}Tariff Lookup Required
+                                    {% elif quote.status == 'quote_required' %}Quote Required
+                                    {% elif quote.status == 'calculator_available' %}Calculator Available
+                                    {% else %}Quote/Tariff Required{% endif %}
+                                </span>
+                                <span class="text-slate-500 text-[11px]">Premium requires regulatory tariff lookup or underwriting from company.</span>
+                            </div>
+                            {% if quote.source_url %}
+                            <a href="{{ quote.source_url }}" target="_blank" class="text-blue-600 hover:underline inline-flex items-center gap-0.5 font-medium">
+                                Insurer Page
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                        {% if quote.estimated_premium is not None %}
+                        <p class="font-display text-3xl font-bold text-slate-900">৳{{ quote.estimated_premium|floatformat:0 }}</p>
+                        <p class="text-xs text-slate-400">per month</p>
+                        {% else %}
+                        <p class="font-display text-lg font-bold text-slate-500">
+                            {% if quote.status == 'tariff_lookup_required' %}Tariff Lookup
+                            {% elif quote.status == 'quote_required' %}Quote Required
+                            {% elif quote.status == 'calculator_available' %}Calculator Required
+                            {% else %}Quote Required{% endif %}
+                        </p>
+                        <p class="text-xs text-slate-400 mt-1">contact insurer</p>
+                        {% endif %}
+                        <span class="inline-block mt-2 text-xs font-bold px-2.5 py-1 rounded-full
+                            {% if quote.risk_level == 'Low' %}risk-low
+                            {% elif quote.risk_level == 'Medium' %}risk-medium
+                            {% else %}risk-high{% endif %}">{{ quote.risk_level }}</span>
+                    </div>
+                </div>
             </div>
-            <div class="bg-slate-50 rounded-xl p-4">
-                <p class="text-xs text-slate-400 mb-1">Gender</p>
-                <p class="font-semibold text-slate-800">{{ rec.gender }}</p>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-4">
-                <p class="text-xs text-slate-400 mb-1">Occupation</p>
-                <p class="font-semibold text-slate-800">{{ rec.occupation }}</p>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-4">
-                <p class="text-xs text-slate-400 mb-1">Monthly Income</p>
-                <p class="font-semibold text-slate-800">৳ {{ rec.monthly_income|floatformat:0 }}</p>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-4">
-                <p class="text-xs text-slate-400 mb-1">Marital Status</p>
-                <p class="font-semibold text-slate-800">{{ rec.marital_status }}</p>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-4">
-                <p class="text-xs text-slate-400 mb-1">Dependents</p>
-                <p class="font-semibold text-slate-800">{{ rec.num_dependents }}</p>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-4">
-                <p class="text-xs text-slate-400 mb-1">Smoker</p>
-                <p class="font-semibold text-slate-800">{% if rec.is_smoker %}Yes{% else %}No{% endif %}</p>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-4">
-                <p class="text-xs text-slate-400 mb-1">Health Condition</p>
-                <p class="font-semibold text-slate-800">{% if rec.has_health_condition %}Yes{% else %}No{% endif %}</p>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-4">
-                <p class="text-xs text-slate-400 mb-1">Date</p>
-                <p class="font-semibold text-slate-800">{{ rec.created_at|date:"M d, Y" }}</p>
-            </div>
-            {% endwith %}
+            {% empty %}
+            <div class="p-8 text-center text-slate-500">No quotes generated. Run <code class="bg-slate-100 px-1 rounded">wsl .venv/bin/python manage.py seed_insurance</code> and ensure products are active in admin.</div>
+            {% endfor %}
         </div>
     </div>
 
-    <!-- Action Buttons -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
+        <h3 class="font-semibold text-slate-800 mb-5">Profile summary</h3>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Category</p><p class="font-semibold">{{ assessment.get_category_display }}</p></div>
+            {% if assessment.category == 'personal' %}
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Age</p><p class="font-semibold">{{ assessment.age }} years</p></div>
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Income</p><p class="font-semibold">৳ {{ assessment.monthly_income|floatformat:0 }}</p></div>
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Dependents</p><p class="font-semibold">{{ assessment.num_dependents }}</p></div>
+            {% if assessment.plan_code %}
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Life Plan</p><p class="font-semibold">
+                {% if assessment.plan_code == 'without_profit_term_cover' %}Term Assurance (Without Profit)
+                {% elif assessment.plan_code == 'with_profit_endowment' %}With-Profit Endowment Plan
+                {% else %}{{ assessment.plan_code }}{% endif %}
+            </p></div>
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Sum Assured</p><p class="font-semibold">৳ {{ assessment.sum_assured|floatformat:0 }}</p></div>
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Payment Mode</p><p class="font-semibold">{{ assessment.payment_mode }}</p></div>
+            <div class="bg-slate-50 rounded-xl p-4 md:col-span-2"><p class="text-xs text-slate-400">Riders</p><p class="font-semibold">{{ assessment.riders|default:"None" }}</p></div>
+            {% endif %}
+            {% elif assessment.category == 'car' %}
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Vehicle</p><p class="font-semibold">{{ assessment.vehicle_make }}</p></div>
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Year</p><p class="font-semibold">{{ assessment.vehicle_year }}</p></div>
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Type</p><p class="font-semibold">{{ assessment.get_vehicle_type_display|default:assessment.vehicle_type }}</p></div>
+            {% else %}
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Business</p><p class="font-semibold">{{ assessment.business_name|default:"General" }}</p></div>
+            {% if assessment.c_and_f_value %}
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Marine Cargo C&F</p><p class="font-semibold">৳ {{ assessment.c_and_f_value|floatformat:0 }}</p></div>
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Cargo Type</p><p class="font-semibold">{{ assessment.cargo_type }}</p></div>
+            {% else %}
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Revenue</p><p class="font-semibold">৳ {{ assessment.annual_revenue|floatformat:0 }}</p></div>
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Employees</p><p class="font-semibold">{{ assessment.num_employees }}</p></div>
+            {% endif %}
+            {% endif %}
+            <div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-400">Date</p><p class="font-semibold">{{ assessment.created_at|date:"M d, Y" }}</p></div>
+        </div>
+    </div>
+
     <div class="flex flex-col sm:flex-row gap-4">
-        <a href="{% url 'recommendation_form' %}" class="flex-1 py-3.5 rounded-xl font-semibold text-white text-center hover:opacity-90 transition-opacity" style="background:#0a1628">
-            New Assessment
-        </a>
-        <a href="{% url 'history' %}" class="flex-1 py-3.5 rounded-xl font-semibold text-slate-700 text-center border-2 border-slate-200 hover:bg-slate-50 transition-colors">
-            View History
-        </a>
-        <button onclick="window.print()" class="flex-1 py-3.5 rounded-xl font-semibold text-slate-700 text-center border-2 border-slate-200 hover:bg-slate-50 transition-colors">
-            🖨 Print / Save PDF
-        </button>
+        <a href="{% url 'recommendation_form' %}" class="flex-1 py-3.5 rounded-xl font-semibold text-white text-center hover:opacity-90" style="background:#0a1628">New Assessment</a>
+        <a href="{% url 'home' %}" class="flex-1 py-3.5 rounded-xl font-semibold text-slate-700 text-center border-2 border-slate-200 hover:bg-slate-50">Back to Home</a>
+        <button onclick="window.print()" class="flex-1 py-3.5 rounded-xl font-semibold text-slate-700 text-center border-2 border-slate-200 hover:bg-slate-50">Print / PDF</button>
     </div>
-
+</div>
 </div>
 {% endblock %}

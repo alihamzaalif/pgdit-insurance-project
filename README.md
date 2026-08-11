@@ -12,10 +12,7 @@ Make sure Python 3.10+ is installed. Then run:
 pip install django
 ```
 
-### Step 2 — Navigate into the project
-```bash
-cd insurance_system
-```
+### Step 2 — Navigate into the project folder (where `manage.py` is)
 
 ### Step 3 — Run database migrations
 ```bash
@@ -28,7 +25,12 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-### Step 5 — Run the development server
+### Step 5 — Seed insurers and products (first time)
+```bash
+python manage.py seed_insurance
+```
+
+### Step 6 — Run the development server
 ```bash
 python manage.py runserver
 ```
@@ -60,14 +62,10 @@ insurance_system/
 │   ├── recommendation_engine.py  # Core logic (risk, premium, plan)
 │   └── templates/core/      # All HTML templates
 │       ├── home.html
-│       ├── register.html
-│       ├── login.html
-│       ├── dashboard.html
 │       ├── form.html
-│       ├── result.html
-│       └── history.html
+│       └── result.html
 ├── templates/
-│   └── base.html            # Base layout with sidebar & navbar
+│   └── base.html            # Base layout with navbar
 ├── db.sqlite3               # SQLite database (auto-created)
 ├── requirements.txt
 └── README.md
@@ -76,13 +74,26 @@ insurance_system/
 ---
 
 ## Features
-- User Registration, Login, Logout
-- Dashboard with statistics (total assessments, avg premium, top plan)
-- Risk Distribution Chart (Chart.js doughnut)
-- Insurance Assessment Form (9 fields)
+- **No public login** — anyone can get insurance quotes instantly
+- **Multiple insurance companies** with different products
+- **Admin-editable premiums** per product (base rates, surcharges, multipliers)
+- Assessment types: **Personal**, **Car**, and **Business** insurance
+- **Multi-quote comparison** — all active insurers quoted on one result page
 - Rule-based Recommendation Engine (no ML)
-- Result Page with explanation & print/PDF export
-- History Page with sorting
-- Django Admin Panel
+- Django Admin Panel (`/admin/`) for companies, products, and pricing
 - Fully responsive with Tailwind CSS (CDN)
-- Professional navy & gold insurance theme
+
+## Public URLs
+| URL | Purpose |
+|-----|---------|
+| `/` | Home page |
+| `/recommend/` | Insurance assessment form |
+| `/result/<id>/` | Quote comparison results |
+| `/admin/` | Admin login (staff only) |
+
+## Seed sample insurers (optional)
+After migrating, load placeholder companies and products:
+```bash
+python manage.py seed_insurance
+```
+Then edit all premium numbers at **http://127.0.0.1:8000/admin/** under *Insurance products* → *Product pricing*.

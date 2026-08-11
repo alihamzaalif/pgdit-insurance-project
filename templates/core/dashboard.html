@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — ShieldSure{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-6 py-12">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-bold font-display text-slate-900">My Dashboard</h1>
+            <p class="text-slate-600 mt-1">Welcome back, {{ user.first_name|default:user.username }}!</p>
+        </div>
+        <a href="{% url 'recommendation_form' %}" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white gradient-navy hover:opacity-90 shadow-lg shadow-blue-900/20 transition-all">
+            + New Quote
+        </a>
+    </div>
+
+    {% if assessments %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for assessment in assessments %}
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow relative overflow-hidden group">
+            <div class="absolute top-0 right-0 p-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                    {% if assessment.risk_level == 'Low' %}bg-green-100 text-green-800
+                    {% elif assessment.risk_level == 'Medium' %}bg-yellow-100 text-yellow-800
+                    {% else %}bg-red-100 text-red-800{% endif %}">
+                    {{ assessment.risk_level }} Risk
+                </span>
+            </div>
+            
+            <div class="mb-4">
+                <p class="text-sm text-slate-500 font-medium uppercase tracking-wider">{{ assessment.get_category_display }}</p>
+                <h3 class="text-lg font-bold text-slate-900 mt-1">{{ assessment.full_name }}</h3>
+                <p class="text-xs text-slate-400 mt-1">{{ assessment.created_at|date:"M d, Y g:i A" }}</p>
+            </div>
+
+            {% with best=assessment.best_quote %}
+            {% if best %}
+            <div class="bg-slate-50 rounded-xl p-4 mb-4 border border-slate-100">
+                <p class="text-xs text-slate-500 mb-1">Best Match:</p>
+                <p class="font-semibold text-slate-900 text-sm truncate">{{ best.company.name }} - {{ best.product.name }}</p>
+                {% if best.estimated_premium %}
+                <p class="text-lg font-bold text-blue-600 mt-1">৳{{ best.estimated_premium }}</p>
+                {% else %}
+                <p class="text-sm font-medium text-slate-500 mt-1 italic">Quote Required</p>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="bg-slate-50 rounded-xl p-4 mb-4 border border-slate-100">
+                <p class="text-sm text-slate-500 italic">No quotes available.</p>
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <a href="{% url 'result' assessment.pk %}" class="block w-full text-center py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition-colors">
+                View Full Details
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-3xl p-12 text-center border border-slate-100 shadow-sm">
+        <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 mb-2">No quotes yet</h3>
+        <p class="text-slate-500 max-w-sm mx-auto mb-6">You haven't requested any insurance quotes yet. Start by filling out our simple assessment form.</p>
+        <a href="{% url 'recommendation_form' %}" class="inline-flex px-6 py-3 rounded-xl text-sm font-semibold text-white gradient-navy hover:opacity-90 shadow-lg shadow-blue-900/20 transition-all">
+            Get Your First Quote
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

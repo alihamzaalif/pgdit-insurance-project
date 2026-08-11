@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up — ShieldSure{% endblock %}
+
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <!-- Background Decor -->
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute -top-[20%] -right-[10%] w-[60%] h-[60%] rounded-full opacity-20 blur-3xl gradient-gold"></div>
+        <div class="absolute -bottom-[20%] -left-[10%] w-[60%] h-[60%] rounded-full opacity-10 blur-3xl gradient-navy"></div>
+    </div>
+
+    <div class="max-w-md w-full space-y-8 bg-white/80 backdrop-blur-xl p-10 rounded-3xl shadow-xl border border-white">
+        <div>
+            <h2 class="mt-2 text-center text-3xl font-extrabold text-slate-900 font-display">
+                Create an account
+            </h2>
+            <p class="mt-2 text-center text-sm text-slate-600">
+                Or
+                <a href="{% url 'login' %}" class="font-medium text-blue-600 hover:text-blue-500">
+                    sign in to your existing account
+                </a>
+            </p>
+        </div>
+        <form class="mt-8 space-y-6" method="POST">
+            {% csrf_token %}
+            <div class="space-y-4">
+                {% for field in form %}
+                    <div>
+                        <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-slate-700">
+                            {{ field.label }}
+                        </label>
+                        <div class="mt-1">
+                            <input type="{{ field.field.widget.input_type }}" name="{{ field.name }}" id="{{ field.id_for_label }}" 
+                                {% if field.field.required %}required{% endif %}
+                                class="appearance-none block w-full px-4 py-3 border border-slate-200 rounded-xl shadow-sm placeholder-slate-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white/50 focus:bg-white transition-colors">
+                        </div>
+                        {% if field.help_text %}
+                            <p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div>
+                <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white gradient-navy hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 shadow-lg shadow-blue-900/20 transition-all">
+                    Sign Up
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

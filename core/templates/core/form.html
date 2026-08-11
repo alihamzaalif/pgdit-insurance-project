@@ -1,143 +1,300 @@
 {% extends 'base.html' %}
 {% block title %}Insurance Assessment — ShieldSure{% endblock %}
-{% block page_title %}Insurance Assessment{% endblock %}
-{% block page_subtitle %}Fill in your details to get a personalized recommendation{% endblock %}
 
 {% block content %}
+<div class="p-8">
 <div class="max-w-3xl mx-auto">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-        <!-- Header -->
         <div class="px-8 py-6 border-b border-slate-100" style="background:linear-gradient(135deg,#0a1628,#1a3a5c)">
-            <h2 class="font-display text-2xl font-bold text-white">Personal & Financial Details</h2>
-            <p class="text-slate-300 text-sm mt-1">All fields are required. Your data is used only for recommendation.</p>
+            <h2 class="font-display text-2xl font-bold text-white">Insurance Assessment</h2>
+            <p class="text-slate-300 text-sm mt-1">Compare quotes from multiple companies. Premiums are set by admin.</p>
         </div>
 
-        <form method="post" class="p-8 space-y-8">
+        <form method="post" class="p-8 space-y-8" id="assessment-form">
             {% csrf_token %}
 
-            <!-- Section: Personal Info -->
+            <!-- Category -->
             <div>
-                <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-5">Personal Information</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Full Name</label>
-                        <input type="text" name="full_name"
-                            value="{{ form.full_name.value|default:'' }}"
-                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none transition-colors text-slate-800 text-sm"
-                            placeholder="e.g. Md. Rahim Uddin">
-                        {% if form.full_name.errors %}<p class="mt-1 text-xs text-red-500">{{ form.full_name.errors|join:", " }}</p>{% endif %}
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Age</label>
-                        <input type="number" name="age" min="18" max="80"
-                            value="{{ form.age.value|default:'' }}"
-                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none transition-colors text-slate-800 text-sm"
-                            placeholder="18 – 80">
-                        {% if form.age.errors %}<p class="mt-1 text-xs text-red-500">{{ form.age.errors|join:", " }}</p>{% endif %}
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Gender</label>
-                        <select name="gender" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none transition-colors text-slate-800 text-sm bg-white">
-                            <option value="">Select Gender</option>
-                            <option value="Male" {% if form.gender.value == 'Male' %}selected{% endif %}>Male</option>
-                            <option value="Female" {% if form.gender.value == 'Female' %}selected{% endif %}>Female</option>
-                            <option value="Other" {% if form.gender.value == 'Other' %}selected{% endif %}>Other</option>
-                        </select>
-                        {% if form.gender.errors %}<p class="mt-1 text-xs text-red-500">{{ form.gender.errors|join:", " }}</p>{% endif %}
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Marital Status</label>
-                        <select name="marital_status" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none transition-colors text-slate-800 text-sm bg-white">
-                            <option value="">Select Status</option>
-                            <option value="Single" {% if form.marital_status.value == 'Single' %}selected{% endif %}>Single</option>
-                            <option value="Married" {% if form.marital_status.value == 'Married' %}selected{% endif %}>Married</option>
-                            <option value="Divorced" {% if form.marital_status.value == 'Divorced' %}selected{% endif %}>Divorced</option>
-                            <option value="Widowed" {% if form.marital_status.value == 'Widowed' %}selected{% endif %}>Widowed</option>
-                        </select>
-                        {% if form.marital_status.errors %}<p class="mt-1 text-xs text-red-500">{{ form.marital_status.errors|join:", " }}</p>{% endif %}
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Number of Dependents</label>
-                        <input type="number" name="num_dependents" min="0" max="15"
-                            value="{{ form.num_dependents.value|default:'0' }}"
-                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none transition-colors text-slate-800 text-sm"
-                            placeholder="0">
-                        {% if form.num_dependents.errors %}<p class="mt-1 text-xs text-red-500">{{ form.num_dependents.errors|join:", " }}</p>{% endif %}
-                    </div>
+                <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-4">Insurance Type</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <label class="cursor-pointer border-2 rounded-xl p-4 transition-colors category-card {% if form.category.value == 'personal' or not form.category.value %}border-blue-500 bg-blue-50{% else %}border-slate-200{% endif %}">
+                        <input type="radio" name="category" value="personal" class="sr-only category-radio"
+                            {% if form.category.value == 'personal' or not form.category.value %}checked{% endif %}>
+                        <span class="text-2xl block mb-2">👤</span>
+                        <span class="font-semibold text-slate-800 text-sm">Personal</span>
+                        <p class="text-xs text-slate-500 mt-1">Health, life, family</p>
+                    </label>
+                    <label class="cursor-pointer border-2 rounded-xl p-4 transition-colors category-card {% if form.category.value == 'car' %}border-blue-500 bg-blue-50{% else %}border-slate-200{% endif %}">
+                        <input type="radio" name="category" value="car" class="sr-only category-radio"
+                            {% if form.category.value == 'car' %}checked{% endif %}>
+                        <span class="text-2xl block mb-2">🚗</span>
+                        <span class="font-semibold text-slate-800 text-sm">Car</span>
+                        <p class="text-xs text-slate-500 mt-1">Vehicle coverage</p>
+                    </label>
+                    <label class="cursor-pointer border-2 rounded-xl p-4 transition-colors category-card {% if form.category.value == 'business' %}border-blue-500 bg-blue-50{% else %}border-slate-200{% endif %}">
+                        <input type="radio" name="category" value="business" class="sr-only category-radio"
+                            {% if form.category.value == 'business' %}checked{% endif %}>
+                        <span class="text-2xl block mb-2">🏢</span>
+                        <span class="font-semibold text-slate-800 text-sm">Business</span>
+                        <p class="text-xs text-slate-500 mt-1">SME & corporate</p>
+                    </label>
                 </div>
             </div>
 
-            <!-- Section: Financial Info -->
+            <!-- Name (all) -->
             <div>
-                <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-5">Financial Information</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Monthly Income (BDT)</label>
-                        <input type="number" name="monthly_income" min="0"
-                            value="{{ form.monthly_income.value|default:'' }}"
-                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none transition-colors text-slate-800 text-sm"
-                            placeholder="e.g. 35000">
-                        {% if form.monthly_income.errors %}<p class="mt-1 text-xs text-red-500">{{ form.monthly_income.errors|join:", " }}</p>{% endif %}
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Occupation</label>
-                        <input type="text" name="occupation"
-                            value="{{ form.occupation.value|default:'' }}"
-                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none transition-colors text-slate-800 text-sm"
-                            placeholder="e.g. Teacher, Engineer, Driver">
-                        {% if form.occupation.errors %}<p class="mt-1 text-xs text-red-500">{{ form.occupation.errors|join:", " }}</p>{% endif %}
-                    </div>
-                </div>
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">Full Name</label>
+                <input type="text" name="full_name" value="{{ form.full_name.value|default:'' }}"
+                    class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm"
+                    placeholder="Your full name">
+                {% if form.full_name.errors %}<p class="mt-1 text-xs text-red-500">{{ form.full_name.errors|join:", " }}</p>{% endif %}
             </div>
 
-            <!-- Section: Lifestyle -->
-            <div>
-                <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-5">Lifestyle & Health</h3>
+            <!-- Personal section -->
+            <div id="section-personal" class="space-y-8">
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-5">Personal Information</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Gender</label>
+                            <select name="gender" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm bg-white">
+                                <option value="">Select Gender</option>
+                                <option value="Male" {% if form.gender.value == 'Male' %}selected{% endif %}>Male</option>
+                                <option value="Female" {% if form.gender.value == 'Female' %}selected{% endif %}>Female</option>
+                                <option value="Other" {% if form.gender.value == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                            {% if form.gender.errors %}<p class="mt-1 text-xs text-red-500">{{ form.gender.errors|join:", " }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Marital Status</label>
+                            <select name="marital_status" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm bg-white">
+                                <option value="">Select Status</option>
+                                {% for val, label in form.MARITAL_CHOICES %}{% if val %}
+                                <option value="{{ val }}" {% if form.marital_status.value == val %}selected{% endif %}>{{ label }}</option>
+                                {% endif %}{% endfor %}
+                            </select>
+                            {% if form.marital_status.errors %}<p class="mt-1 text-xs text-red-500">{{ form.marital_status.errors|join:", " }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Dependents</label>
+                            <input type="number" name="num_dependents" min="0" max="15" value="{{ form.num_dependents.value|default:'0' }}"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm">
+                            {% if form.num_dependents.errors %}<p class="mt-1 text-xs text-red-500">{{ form.num_dependents.errors|join:", " }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Occupation</label>
+                            <input type="text" name="occupation" value="{{ form.occupation.value|default:'' }}"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm" placeholder="e.g. Engineer">
+                            {% if form.occupation.errors %}<p class="mt-1 text-xs text-red-500">{{ form.occupation.errors|join:", " }}</p>{% endif %}
+                        </div>
+                    </div>
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="bg-slate-50 rounded-xl p-5">
                         <label class="block text-sm font-semibold text-slate-700 mb-3">Do you smoke?</label>
-                        <div class="space-y-2">
-                            <label class="flex items-center gap-3 cursor-pointer">
-                                <input type="radio" name="is_smoker" value="False"
-                                    {% if form.is_smoker.value != 'True' %}checked{% endif %}
-                                    class="w-4 h-4 text-blue-600">
-                                <span class="text-sm text-slate-700">No, I don't smoke</span>
-                            </label>
-                            <label class="flex items-center gap-3 cursor-pointer">
-                                <input type="radio" name="is_smoker" value="True"
-                                    {% if form.is_smoker.value == 'True' %}checked{% endif %}
-                                    class="w-4 h-4 text-blue-600">
-                                <span class="text-sm text-slate-700">Yes, I smoke</span>
-                            </label>
-                        </div>
+                        <label class="flex items-center gap-3 mb-2"><input type="radio" name="is_smoker" value="False" {% if form.is_smoker.value != 'True' %}checked{% endif %} class="w-4 h-4"> <span class="text-sm">No</span></label>
+                        <label class="flex items-center gap-3"><input type="radio" name="is_smoker" value="True" {% if form.is_smoker.value == 'True' %}checked{% endif %} class="w-4 h-4"> <span class="text-sm">Yes</span></label>
                     </div>
                     <div class="bg-slate-50 rounded-xl p-5">
-                        <label class="block text-sm font-semibold text-slate-700 mb-3">Existing health condition?</label>
-                        <div class="space-y-2">
-                            <label class="flex items-center gap-3 cursor-pointer">
-                                <input type="radio" name="has_health_condition" value="False"
-                                    {% if form.has_health_condition.value != 'True' %}checked{% endif %}
-                                    class="w-4 h-4 text-blue-600">
-                                <span class="text-sm text-slate-700">No existing conditions</span>
-                            </label>
-                            <label class="flex items-center gap-3 cursor-pointer">
-                                <input type="radio" name="has_health_condition" value="True"
-                                    {% if form.has_health_condition.value == 'True' %}checked{% endif %}
-                                    class="w-4 h-4 text-blue-600">
-                                <span class="text-sm text-slate-700">Yes, I have a condition</span>
-                            </label>
+                        <label class="block text-sm font-semibold text-slate-700 mb-3">Health condition?</label>
+                        <label class="flex items-center gap-3 mb-2"><input type="radio" name="has_health_condition" value="False" {% if form.has_health_condition.value != 'True' %}checked{% endif %} class="w-4 h-4"> <span class="text-sm">No</span></label>
+                        <label class="flex items-center gap-3"><input type="radio" name="has_health_condition" value="True" {% if form.has_health_condition.value == 'True' %}checked{% endif %} class="w-4 h-4"> <span class="text-sm">Yes</span></label>
+                    </div>
+                </div>
+
+                <!-- Life Insurance specific fields -->
+                <div class="pt-6 border-t border-slate-100">
+                    <h4 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-5">Life / Term Plan Details (Optional)</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Plan Type</label>
+                            <select name="plan_code" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm bg-white">
+                                <option value="">Select Plan Type</option>
+                                <option value="without_profit_term_cover" {% if form.plan_code.value == 'without_profit_term_cover' %}selected{% endif %}>Term Assurance (Without Profit)</option>
+                                <option value="with_profit_endowment" {% if form.plan_code.value == 'with_profit_endowment' %}selected{% endif %}>With-Profit Endowment Plan</option>
+                            </select>
+                            {% if form.plan_code.errors %}<p class="mt-1 text-xs text-red-500">{{ form.plan_code.errors|join:", " }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Payment Mode</label>
+                            <select name="payment_mode" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm bg-white">
+                                <option value="">Select Payment Mode</option>
+                                <option value="Monthly" {% if form.payment_mode.value == 'Monthly' %}selected{% endif %}>Monthly</option>
+                                <option value="Yearly" {% if form.payment_mode.value == 'Yearly' %}selected{% endif %}>Yearly</option>
+                                <option value="Single" {% if form.payment_mode.value == 'Single' %}selected{% endif %}>Single</option>
+                            </select>
+                            {% if form.payment_mode.errors %}<p class="mt-1 text-xs text-red-500">{{ form.payment_mode.errors|join:", " }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Sum Assured (BDT)</label>
+                            <input type="number" name="sum_assured" value="{{ form.sum_assured.value|default:'' }}"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm" placeholder="e.g. 1000000">
+                            {% if form.sum_assured.errors %}<p class="mt-1 text-xs text-red-500">{{ form.sum_assured.errors|join:", " }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Policy Term (Years)</label>
+                            <input type="number" name="policy_term_years" value="{{ form.policy_term_years.value|default:'' }}"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm" placeholder="e.g. 20">
+                            {% if form.policy_term_years.errors %}<p class="mt-1 text-xs text-red-500">{{ form.policy_term_years.errors|join:", " }}</p>{% endif %}
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Riders</label>
+                            <input type="text" name="riders" value="{{ form.riders.value|default:'' }}"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm" placeholder="e.g. Critical Illness, Hospital Care">
+                            {% if form.riders.errors %}<p class="mt-1 text-xs text-red-500">{{ form.riders.errors|join:", " }}</p>{% endif %}
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Submit -->
+            <!-- Shared driver / income (personal + car) -->
+            <div id="section-driver" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Age</label>
+                    <input type="number" name="age" id="field-age" min="18" max="80" value="{{ form.age.value|default:'' }}"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm" placeholder="18 – 80">
+                    {% if form.age.errors %}<p class="mt-1 text-xs text-red-500">{{ form.age.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div id="wrap-monthly-income">
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">Monthly Income (BDT)</label>
+                    <input type="number" name="monthly_income" id="field-monthly-income" min="0" step="0.01" value="{{ form.monthly_income.value|default:'' }}"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm" placeholder="e.g. 35000">
+                    {% if form.monthly_income.errors %}<p class="mt-1 text-xs text-red-500">{{ form.monthly_income.errors|join:", " }}</p>{% endif %}
+                </div>
+            </div>
+
+            <!-- Car section -->
+            <div id="section-car" class="space-y-5 hidden">
+                <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-4">Vehicle Details</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Vehicle Make & Model</label>
+                        <input type="text" name="vehicle_make" value="{{ form.vehicle_make.value|default:'' }}"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm" placeholder="e.g. Toyota Corolla">
+                        {% if form.vehicle_make.errors %}<p class="mt-1 text-xs text-red-500">{{ form.vehicle_make.errors|join:", " }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Year of Manufacture</label>
+                        <input type="number" name="vehicle_year" min="1990" max="2030" value="{{ form.vehicle_year.value|default:'' }}"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm" placeholder="2018">
+                        {% if form.vehicle_year.errors %}<p class="mt-1 text-xs text-red-500">{{ form.vehicle_year.errors|join:", " }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Vehicle Type</label>
+                        <select name="vehicle_type" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm bg-white">
+                            <option value="">Select type</option>
+                            <option value="sedan" {% if form.vehicle_type.value == 'sedan' %}selected{% endif %}>Sedan / Hatchback</option>
+                            <option value="suv" {% if form.vehicle_type.value == 'suv' %}selected{% endif %}>SUV / Pickup</option>
+                            <option value="commercial" {% if form.vehicle_type.value == 'commercial' %}selected{% endif %}>Commercial / Truck</option>
+                            <option value="motorcycle" {% if form.vehicle_type.value == 'motorcycle' %}selected{% endif %}>Motorcycle</option>
+                        </select>
+                        {% if form.vehicle_type.errors %}<p class="mt-1 text-xs text-red-500">{{ form.vehicle_type.errors|join:", " }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Business section -->
+            <div id="section-business" class="space-y-5 hidden">
+                <h3 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-4">Business Details</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Business Name</label>
+                        <input type="text" name="business_name" value="{{ form.business_name.value|default:'' }}"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm">
+                        {% if form.business_name.errors %}<p class="mt-1 text-xs text-red-500">{{ form.business_name.errors|join:", " }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Business Type</label>
+                        <select name="business_type" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm bg-white">
+                            <option value="">Select type</option>
+                            {% for val, label in form.BUSINESS_TYPE_CHOICES %}{% if val %}
+                            <option value="{{ val }}" {% if form.business_type.value == val %}selected{% endif %}>{{ label }}</option>
+                            {% endif %}{% endfor %}
+                        </select>
+                        {% if form.business_type.errors %}<p class="mt-1 text-xs text-red-500">{{ form.business_type.errors|join:", " }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Annual Revenue (BDT)</label>
+                        <input type="number" name="annual_revenue" min="0" step="0.01" value="{{ form.annual_revenue.value|default:'' }}"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm">
+                        {% if form.annual_revenue.errors %}<p class="mt-1 text-xs text-red-500">{{ form.annual_revenue.errors|join:", " }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Number of Employees</label>
+                        <input type="number" name="num_employees" min="0" value="{{ form.num_employees.value|default:'0' }}"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm">
+                        {% if form.num_employees.errors %}<p class="mt-1 text-xs text-red-500">{{ form.num_employees.errors|join:", " }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Marine Cargo Insurance specific fields -->
+                <div class="pt-6 border-t border-slate-100">
+                    <h4 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-4">Marine Cargo Details (Optional)</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">C&F Value (BDT)</label>
+                            <input type="number" name="c_and_f_value" value="{{ form.c_and_f_value.value|default:'' }}"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm" placeholder="e.g. 500000">
+                            {% if form.c_and_f_value.errors %}<p class="mt-1 text-xs text-red-500">{{ form.c_and_f_value.errors|join:", " }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Cargo Type</label>
+                            <input type="text" name="cargo_type" value="{{ form.cargo_type.value|default:'' }}"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-sm" placeholder="e.g. Garments, Electronics">
+                            {% if form.cargo_type.errors %}<p class="mt-1 text-xs text-red-500">{{ form.cargo_type.errors|join:", " }}</p>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="pt-2 border-t border-slate-100">
-                <button type="submit" class="w-full py-4 rounded-xl font-bold text-white text-base hover:opacity-90 transition-opacity" style="background:linear-gradient(135deg,#0a1628,#1a3a5c)">
-                    Generate My Insurance Recommendation →
+                <button type="submit" class="w-full py-4 rounded-xl font-bold text-white text-base hover:opacity-90" style="background:linear-gradient(135deg,#0a1628,#1a3a5c)">
+                    Get Quotes from All Insurers →
                 </button>
             </div>
         </form>
     </div>
+</div>
+
+<script>
+(function() {
+    const radios = document.querySelectorAll('.category-radio');
+    const personal = document.getElementById('section-personal');
+    const car = document.getElementById('section-car');
+    const business = document.getElementById('section-business');
+    const cards = document.querySelectorAll('.category-card');
+
+    const driver = document.getElementById('section-driver');
+
+    function updateSections() {
+        const val = document.querySelector('.category-radio:checked')?.value || 'personal';
+        personal.classList.toggle('hidden', val !== 'personal');
+        car.classList.toggle('hidden', val !== 'car');
+        business.classList.toggle('hidden', val !== 'business');
+        driver.classList.toggle('hidden', val === 'business');
+        document.querySelectorAll('#assessment-form fieldset, #assessment-form > div').forEach(sec => {
+            if (!sec.id || !sec.id.startsWith('section-')) return;
+            const hidden = sec.classList.contains('hidden');
+            sec.querySelectorAll('input, select, textarea').forEach(el => {
+                if (el.id === 'field-age' || el.id === 'field-monthly-income') return;
+                el.disabled = hidden;
+            });
+        });
+        const ageEl = document.getElementById('field-age');
+        const incEl = document.getElementById('field-monthly-income');
+        if (ageEl) ageEl.disabled = val === 'business';
+        if (incEl) incEl.disabled = val === 'business';
+        cards.forEach(card => {
+            const input = card.querySelector('input');
+            const on = input && input.checked;
+            card.classList.toggle('border-blue-500', on);
+            card.classList.toggle('bg-blue-50', on);
+            card.classList.toggle('border-slate-200', !on);
+        });
+    }
+    radios.forEach(r => r.addEventListener('change', updateSections));
+    updateSections();
+})();
+</script>
 </div>
 {% endblock %}
